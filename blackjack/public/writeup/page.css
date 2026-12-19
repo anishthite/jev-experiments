@@ -103,3 +103,7 @@ details { margin-block: 1em; } summary { cursor: pointer; color: var(--blue-ink)
   .plan th:first-child { width: 11ch; } .plan { font-size: 13px; }
   .next { font-size: 12px; gap: 2px; } .heat { font-size: 11.5px; } .grid th:first-child { width: 7.5ch; } .plan.grid th:first-child { width: 11ch; white-space: normal; }
 }
+
+/* bar across the top, in the game's color */
+.site { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; padding: calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 16px) 4px calc(env(safe-area-inset-left) + 16px); }
+.site a { display: inline-flex; align-items: center; min-height: 40px; color: #fff; text-decoration-color: rgb(255 255 255 / .45); }

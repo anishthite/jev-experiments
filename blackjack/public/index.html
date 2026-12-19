@@ -34,6 +34,7 @@
 <header class="top">
   <nav class="games" aria-label="Games"><a href="/" aria-current="page">Blackjack</a><a href="https://poker.thite.site">Poker</a><a href="https://chess.thite.site">Chess</a><a href="https://craps.thite.site">Craps</a></nav>
   <div class="top-right">
+    <a class="link wide" href="/writeup/">Strategy</a>
     <button class="link" id="help">Rules</button>
     <div class="bank"><span>Chips</span> <strong id="bank">$1,000</strong></div>
   </div>
@@ -92,6 +93,7 @@
   <h2>Beat Jev to 21</h2>
   <p>Get closer to 21 than Jev without going over. Face cards count as 10, and an ace counts as 1 or 11. Double takes one more card for twice the bet.</p>
   <p>Jev is a small language model, not a house rule. It decides whether to hit or stand each time, so it can take a card on 17 or stop on 14.</p>
+  <p><a href="/writeup/">How 40 AI models play this game, and how to lose least to Jev</a></p>
   <p>There is also a JSON API:</p>
   <pre>POST /api/games              {"chips":1000,"wager":25}
 POST /api/games/:id/actions  {"action":"hit"}

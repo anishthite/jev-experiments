@@ -67,58 +67,5 @@
     }
   }
 
-  // ---------- craps ----------
-  const ODDS = { 4: 2, 5: 1.5, 6: 1.2, 8: 1.2, 9: 1.5, 10: 2 };
-  const LIMIT = { 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3 };
-  const five = (n) => Math.max(0, Math.floor(n / 5 + 1e-9) * 5);
-  const flat = (chips) => Math.min(25, five(chips));
-
-  // line: the opening bet. odds: what to put behind it once a point is on.
-  const STRATEGIES = {
-    sized: {
-      line: (c, goal) => Math.max(5, Math.min(five(c), five(c / 6) || 5, Math.ceil((goal - c) / 35) * 5)),
-      odds: (c, goal, line, point) => Math.max(0, Math.ceil((goal - c - 2 * line) / ODDS[point] / 5) * 5),
-    },
-    allin: { line: (c, goal) => Math.max(5, Math.min(five(c), Math.ceil((goal - c) / 5) * 5)) },
-    maxodds: { line: flat, odds: () => Infinity },
-    martingale: { line: (c, goal, last, before) => Math.max(5, Math.min(last < 0 ? before * 2 : 25, five(c))) },
-    flat: { line: flat },
-    field: { field: flat },
-  };
-
-  /** Plays from $1,000 until the goal or broke. path, if given, collects the chips after every settled bet as [roll, chips]. */
-  function session(name, rnd, path, goal = 2000) {
-    const s = STRATEGIES[name], die = () => 1 + Math.floor(rnd() * 6);
-    let chips = 1000, rolls = 0, last = 0, before = 25;
-    while (chips < goal && chips >= 5 && rolls < 60000) {
-      const start = chips;
-      if (s.field) {
-        const bet = s.field(chips), t = die() + die();
-        rolls++;
-        chips += t === 2 ? 2 * bet : t === 12 ? 3 * bet : t < 5 || t > 8 ? bet : -bet;
-      } else {
-        const line = s.line(chips, goal, last, before), t = die() + die();
-        before = line;
-        rolls++;
-        if (t === 7 || t === 11) chips += line;
-        else if (t < 4 || t === 12) chips -= line;
-        else {
-          chips -= line;
-          const odds = s.odds ? Math.min(five(chips), line * LIMIT[t], s.odds(chips, goal, line, t)) : 0;
-          chips -= odds;
-          for (;;) {
-            const r = die() + die();
-            rolls++;
-            if (r === 7) break;
-            if (r === t) { chips += 2 * line + odds * (1 + ODDS[t]); break; }
-          }
-        }
-      }
-      last = chips - start;
-      path?.push([rolls, chips]);
-    }
-    return { won: chips >= goal, chips, rolls };
-  }
-
-  globalThis.Sims = { random, FRESH, value, player, houseDealer, gridDealer, playHand, STRATEGIES, session };
+  globalThis.Sims = { random, FRESH, value, player, houseDealer, gridDealer, playHand };
 })();

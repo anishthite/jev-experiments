@@ -1,12 +1,11 @@
-// Scores every model's recorded answers with the exact solver and writes data.js for the page.
+// Scores every model's recorded answers with the exact solver and writes the page's data.js.
 // Run: node build-data.mjs   (three or four minutes, no key or network needed)
 import fs from "node:fs";
 import { houseDealer, solve, textbook } from "./solver.mjs";
-import "./sims.js";
+import "../public/writeup/sims.js";
 
 const here = (p) => new URL(p, import.meta.url);
 const A = JSON.parse(fs.readFileSync(here("data/answers.json")));
-const craps = JSON.parse(fs.readFileSync(here("data/craps-models.json")));
 const JEV = "typesafe/jev-1.16";
 const round = (x, n = 4) => +x.toFixed(n);
 const per100 = (x) => round(100 * x, 2);
@@ -75,14 +74,6 @@ const values = (table) => A.hands.map((h) => A.upcards.map((u) => {
   return c ? ["hit", "stand", "double"].filter((m) => m in c).map((m) => round(100 * c[m], 1)) : null;
 }));
 
-const N = 100_000;
-const crapsRuns = Object.fromEntries(Object.keys(Sims.STRATEGIES).map((name) => {
-  const rnd = Sims.random(2026), n = name === "flat" ? 40_000 : N;
-  let won = 0, rolls = 0;
-  for (let i = 0; i < n; i++) { const r = Sims.session(name, rnd); won += r.won; rolls += r.rolls; }
-  return [name, { won: round(won / n), rolls: Math.round(rolls / n) }];
-}));
-
 const DATA = {
   hands: A.hands, upcards: A.upcards, dealerHands: A.dealerHands,
   jevDealer: A.dealer[JEV], jevHitChance: A.jevDealerHitChance,
@@ -96,7 +87,6 @@ const DATA = {
   charts, models, dealers,
   endings: { house: endings(houseDealer), jev: endings(jev) },
   values: { house: values(vsHouse.table), jev: values(vsJev.table) },
-  craps: { models: craps, runs: crapsRuns },
 };
-fs.writeFileSync(here("data.js"), "// Made by build-data.mjs. Do not edit.\nwindow.DATA = " + JSON.stringify(DATA) + ";\n");
-console.log(DATA.exact, DATA.craps.runs, DATA.endings);
+fs.writeFileSync(here("../public/writeup/data.js"), "// Made by blackjack/writeup/build-data.mjs. Do not edit.\nwindow.DATA = " + JSON.stringify(DATA) + ";\n");
+console.log(DATA.exact, DATA.endings);

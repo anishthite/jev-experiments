@@ -2,19 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7b1c36">
 <title>The dealer that can see your cards</title>
-<meta name="description" content="We tested 40 decision models at blackjack and craps. One plays almost perfectly, one is a brutal dealer, and nothing beats the house.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 58'%3E%3Crect x='6' width='46' height='58' rx='11' fill='%23ffd23f'/%3E%3Cpath d='M21 22v6M37 22v6M22 40h14' stroke='%232b2205' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/icon.png">
+<!-- social preview -->
+<meta name="description" content="We tested 40 decision models at blackjack. One plays almost perfectly, one is a brutal dealer, and nothing beats the house.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="thite.site">
 <meta property="og:title" content="The dealer that can see your cards">
-<meta property="og:description" content="We tested 40 decision models at blackjack and craps. One plays almost perfectly, one is a brutal dealer, and nothing beats the house.">
+<meta property="og:description" content="We tested 40 decision models at blackjack. One plays almost perfectly, one is a brutal dealer, and nothing beats the house.">
+<meta property="og:url" content="https://blackjack.thite.site/writeup/">
+<meta property="og:image" content="https://blackjack.thite.site/og.png?v=2">
+<meta property="og:image:alt" content="Jev, a smiling yellow card, behind an ace and a king">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
+<header class="site" style="background:#7b1c36"><a href="/">Play blackjack</a><a href="https://craps.thite.site/writeup/">The craps write-up</a></header>
 <main>
 <h1>The dealer that can see your cards</h1>
-<p class="lead">At <a href="https://blackjack.thite.site">blackjack.thite.site</a> the dealer is a decision model called Jev. A casino dealer follows a fixed rule. Jev looks at your total, looks at its own, and decides for itself whether to draw. We set out to beat it.</p>
-<p>We didn't. The best possible play against Jev still loses $4.25 of every $100 you bet, about thirteen times what a normal dealer takes. On the way we put 40 decision models through the same hands and found one, Google's Gemini Decision 2, that plays blackjack almost perfectly. Then we moved to craps, where nothing wins either, but one bet is perfectly fair.</p>
+<p class="lead">At <a href="/">our blackjack table</a> the dealer is a decision model called Jev. A casino dealer follows a fixed rule. Jev looks at your total, looks at its own, and decides for itself whether to draw. We set out to beat it.</p>
+<p>We didn't. The best possible play against Jev still loses $4.25 of every $100 you bet, about thirteen times what a normal dealer takes. On the way we put 40 decision models through the same hands and found one, Google's Gemini Decision 2, that plays blackjack almost perfectly.</p>
 <p class="byline">December 2026. Most of the charts are live, so you can change them, run them and play against them.</p>
 
 <section>
@@ -151,44 +162,13 @@
 </section>
 
 <section>
-<h2>Craps has one honest bet</h2>
-<p>Craps looks like chaos, and the table is covered in ways to bet on it. Underneath, it is simpler than blackjack. No bet depends on skill, so each one has a single number: the share of your money the house keeps.</p>
-<figure id="edges">
-  <header><b>What the house keeps from each $100</b></header>
-  <div id="edge-rows"></div>
-</figure>
-<p>At the top is a bet with no house edge at all. Once a point number is set, you can put extra money behind your pass line bet, called <em>odds</em>, and it pays exactly what it should. The casino allows it only on top of a bet that does favor the house. You can't win on average from one fair bet and a dozen bad ones. But you can choose how much of your money is on the fair one, and how long you stay.</p>
-<p>So we changed the question. Start with $1,000. Leave with $2,000 or nothing. What gives you the best chance? In a perfectly fair game the answer would be 50%.</p>
-<figure id="craps">
-  <header><b>$1,000 in, $2,000 or broke</b><span>Each line is one visit to the table. The scale along the bottom stretches: every mark is ten times more rolls.</span></header>
-  <div class="controls"><label>Strategy <select id="c-pick"></select></label><button id="c-run" class="primary">Play 1,000 visits</button></div>
-  <svg id="c-svg" role="img" aria-label="Chips over time for each visit"></svg>
-  <p class="read" id="c-read" aria-live="polite"></p>
-  <div id="c-all"></div>
-  <figcaption>Bars show long runs of at least 40,000 visits per strategy.</figcaption>
-</figure>
-<p>The cautious-looking choice is the worst of the pass line plans. Flat $25 bets feel responsible, but they take nearly 5,000 rolls to reach an ending, and the house takes its 1.41% the whole way. Put almost everything on the odds, size it to land on the goal, and you get within a whisker of a coin flip.</p>
-</section>
-
-<section>
-<h2>Knowing the best bet isn't enough</h2>
-<p>Then the models played craps. First we asked each one to pick the best bet from a list, 56 times over. Then we gave it the $1,000 challenge and let it choose its own stakes.</p>
-<p>The first test was easy: 17 of the 38 models got every question right. Gemini Decision 2 was one of them, and on the challenge it tied for first with 21 others at 49.3%, mostly by putting everything on the pass line. Look at the bottom right corner, though.</p>
-<figure id="scatter">
-  <header><b>Knowing against doing</b><span>Bigger dots are several models with the same result.</span></header>
-  <svg id="s-svg" role="img" aria-label="Scatter plot of best bets picked against chance of doubling"></svg>
-  <details><summary>All 38 models at craps</summary><div class="table-wrap"><table id="all-craps"></table></div></details>
-</figure>
-<p>Groundhog 1 and Microsoft Decision 1.1 chose the best bet every single time and then almost never doubled their money. They picked the right square, put $5 on it, usually skipped the odds, and would have kept that up for more than 40,000 rolls. Every decision looked defensible. Together they were hopeless.</p>
-</section>
-
-<section>
 <h2>What we took away</h2>
-<p>We went looking for a winning strategy and found that neither game has one. The useful lessons were about the models.</p>
+<p>We went looking for a winning strategy and found that there isn't one. The useful lessons were about the models.</p>
 <p><strong>Compute the score if you can.</strong> Playing hands would have taken hundreds of thousands of rounds to separate the top two models. Counting takes about a second per player.</p>
 <p><strong>Give the model the number.</strong> One missing total did more damage than choosing the fifteenth-best model.</p>
-<p><strong>Test the job you actually have.</strong> The best player wasn't the best against Jev. The best dealer was a mediocre player. Two models that knew every best bet couldn't use them.</p>
+<p><strong>Test the job you actually have.</strong> The best player wasn't the best against Jev. The best dealer was a mediocre player.</p>
 <p>And if you want to play Jev anyway, hit your 14. It won't bust for you.</p>
+<p>We ran the same models at craps, where one bet is perfectly fair and most of them know it. That story is <a href="https://craps.thite.site/writeup/">on the craps site</a>.</p>
 </section>
 
 <section>
@@ -198,12 +178,11 @@
 <p><strong>Scoring.</strong> Each model's 490 answers went through an exact solver that walks every deal. A separate simulation of 20 million hands gave −0.36% ± 0.05 for Gemini Decision 2, against −0.39% calculated. “Perfect” play can look at your exact cards. A chart that sees only totals loses 38 cents rather than 33.</p>
 <p><strong>Jev as the dealer.</strong> These pages use Jev 1.16's answers to 250 dealer situations. They match 461 of its 487 decisions in the 370 live hands. The mismatches are mostly near 15 and 16, where Jev is close to undecided. Judged by the live hands instead, the best possible loss is about $3.60 rather than $4.25. Two squares of the chart are near ties that the live hands would turn the other way: stand on 15 against a 2, and double 11 against an 8.</p>
 <p><strong>Prompts.</strong> One prompt for every model. A prompt tuned for one of them could move it up. We also tried a short prompt on most models, and for the top 11 we reversed the options and asked again. Gemini Decision 2 stayed first each time the total was given, losing between 39 and 61 cents.</p>
-<p><strong>Left out.</strong> Models built only for other jobs, such as spotting AI-written text, and one that searches the web for every answer. Levanto Sage 2 refused some questions. We counted those as standing, and left it out of craps.</p>
-<p><strong>Craps.</strong> Models were tested on the code behind <a href="https://craps.thite.site">craps.thite.site</a>. The simulator on this page is a separate one for the pass line and field, and its results agree with the game's code to within about one percentage point. Other craps tables may pay differently on the field and allow different odds.</p>
-<p><strong>Cost.</strong> About $2 for more than 100,000 decisions.</p>
+<p><strong>Left out.</strong> Models built only for other jobs, such as spotting AI-written text, and one that searches the web for every answer. Levanto Sage 2 refused some questions. We counted those as standing.</p>
+<p><strong>Cost.</strong> About $2 for more than 100,000 decisions, craps included.</p>
 </details>
-<p>The answers, the solver and the simulators are in the <a href="https://github.com/anishthite/jev-experiments/tree/main/writeup">jev-experiments repository</a>. The experiments and this page were made with Claude Code.</p>
-<p>Play for yourself: <a href="https://blackjack.thite.site">blackjack</a>, <a href="https://craps.thite.site">craps</a>, <a href="https://poker.thite.site">poker</a>, <a href="https://chess.thite.site">chess</a>.</p>
+<p>The answers, the solver and the simulators are in the <a href="https://github.com/anishthite/jev-experiments/tree/main/blackjack/writeup">jev-experiments repository</a>. The experiments and this page were made with Claude Code.</p>
+<p>Play for yourself: <a href="/">blackjack</a>, <a href="https://craps.thite.site">craps</a>, <a href="https://poker.thite.site">poker</a>, <a href="https://chess.thite.site">chess</a>.</p>
 </section>
 </main>
 <div id="tip" hidden></div>
