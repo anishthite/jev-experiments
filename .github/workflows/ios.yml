@@ -32,11 +32,14 @@ jobs:
       - run: mobile/prepare.sh
       - name: Build for the simulator
         working-directory: mobile/src-tauri
-        run: cargo tauri ios build --debug --target aarch64-sim --ci
+        # Tauri builds the app, then fails to package it, because packaging needs a signing team.
+        # The simulator only needs the app, and the next step stops if there is none.
+        run: cargo tauri ios build --debug --target aarch64-sim --ci || echo "::notice::Built without packaging, because there is no signing team."
       - name: Open it and take screenshots
         run: |
-          app=$(find mobile/src-tauri/gen/apple/build ~/Library/Developer/Xcode/DerivedData -name '*.app' -type d 2>/dev/null | head -1)
-          echo "App: $app"
+          app=$(find ~/Library/Developer/Xcode/DerivedData -path '*-iphonesimulator/Jev.app' -type d | head -1)
+          [ -n "$app" ] || { echo "::error::The app did not build."; exit 1; }
+          lipo -info "$app/Jev"
           phone=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 1[5-9] Pro \([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$phone"
           xcrun simctl bootstatus "$phone" -b
