@@ -10,6 +10,8 @@ Play against [Jev by TypeSafe](https://openrouter.ai/~typesafe/jev-latest) acros
 
 [Craps](https://craps.thite.site) belongs to the set too, from its own private repository.
 
+**[The dealer that can see your cards](https://blackjack.thite.site/writeup/)** is an interactive write-up of how 40 decision models play blackjack, with the [solver and data](blackjack/writeup) behind it. The [craps half](https://craps.thite.site/writeup/) is on the craps site.
+
 The [`mobile`](mobile) folder has an iPhone app with all four games, and [`art`](art) draws the link previews and icons.
 
 ## Deploys

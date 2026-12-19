@@ -1,0 +1,153 @@
+/* Base look: one monospace face, flat color, light and dark. Fonts: Ioskeley Mono, OFL-1.1, license in fonts/. */
+
+/* ---------- fonts: Ioskeley Mono (OFL-1.1, Iosevka tuned to look like Berkeley Mono) ----------
+   Embedded from fonts/ next to this file. */
+@font-face {
+  font-family: "Term"; font-weight: 400; font-style: normal; font-display: swap;
+  src: local("Ioskeley Mono"), local("IoskeleyMono-Regular"), url("fonts/IoskeleyMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Term"; font-weight: 500 700; font-style: normal; font-display: swap;
+  src: local("Ioskeley Mono Medium"), local("IoskeleyMono-Medium"), url("fonts/IoskeleyMono-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Term"; font-weight: 400 700; font-style: italic; font-display: swap;
+  src: local("Ioskeley Mono Italic"), local("IoskeleyMono-Italic"), url("fonts/IoskeleyMono-Italic.woff2") format("woff2");
+}
+
+/* ---------- tokens: light  ---------- */
+:root {
+  color-scheme: light;
+  --font: "Term", "Ioskeley Mono",
+          ui-monospace, "SF Mono", Menlo, monospace;
+  --features: "calt", "liga", "ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08";
+
+  --bg: #FAFAFA;          /* background */
+  --surface: #F3F4F5;     /* lifted block: code, rows on hover */
+  --fg: #4C5054;          /* foreground */
+  --strong: #000000;      /* color0: headings, emphasis */
+  --muted: #646C75;       /* color7, darkened to pass AA */
+  --faint: #8A9199;       /* color8: decoration only, never body text */
+  --line: #E1E4E8;        /* hairline rules */
+  --line-strong: #C9CED4;
+  --selection: #D3E5F7;   /* selection_background */
+  --focus: #1C8CDC;
+
+  /* ANSI accents. *-ink = text-safe (AA on --bg); plain = fills, borders, dots */
+  --blue: #1C8CDC;    --blue-ink: #156DAD;
+  --green: #6E9300;   --green-ink: #587500;
+  --yellow: #BE770E;  --yellow-ink: #96600B;
+  --red: #F51818;     --red-ink: #D40B0B;
+  --magenta: #9F75CA; --magenta-ink: #8452B5;
+  --cyan: #369777;    --cyan-ink: #2A7860;
+}
+
+/* ---------- tokens: dark  ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0D1117; --surface: #131A23; --fg: #C8D6E5; --strong: #E6EEF7;
+    --muted: #8998AB; --faint: #5B6B82; --line: #1E2938; --line-strong: #334C72;
+    --selection: #2A3F5F; --focus: #72B2FF;
+    --blue: #72B2FF;    --blue-ink: #72B2FF;
+    --green: #35C28A;   --green-ink: #35C28A;
+    --yellow: #F2B04C;  --yellow-ink: #F2B04C;
+    --red: #EE8484;     --red-ink: #EE8484;
+    --magenta: #D295FF; --magenta-ink: #D295FF;
+    --cyan: #3FD3FF;    --cyan-ink: #3FD3FF;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0D1117; --surface: #131A23; --fg: #C8D6E5; --strong: #E6EEF7;
+  --muted: #8998AB; --faint: #5B6B82; --line: #1E2938; --line-strong: #334C72;
+  --selection: #2A3F5F; --focus: #72B2FF;
+  --blue: #72B2FF;    --blue-ink: #72B2FF;
+  --green: #35C28A;   --green-ink: #35C28A;
+  --yellow: #F2B04C;  --yellow-ink: #F2B04C;
+  --red: #EE8484;     --red-ink: #EE8484;
+  --magenta: #D295FF; --magenta-ink: #D295FF;
+  --cyan: #3FD3FF;    --cyan-ink: #3FD3FF;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-feature-settings: var(--features);
+  font-variant-ligatures: contextual common-ligatures;
+  font-size: 15px;
+  line-height: 1.5;          /* prose; dense UI uses 1.3 */
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+  caret-color: var(--fg);
+}
+::selection { background: var(--selection); color: inherit; }
+
+main { max-width: 88ch; margin: 0 auto; padding: 32px 16px 64px; }
+
+h1, h2, h3, h4 { color: var(--strong); font-weight: 500; line-height: 1.3; margin: 2em 0 .6em; letter-spacing: 0; }
+h1 { font-size: 1.6rem; margin-top: 0; }
+h2 { font-size: 1.15rem; }
+h3, h4 { font-size: 1rem; }
+p, ul, ol { margin: 0 0 1em; }
+strong, b { color: var(--strong); font-weight: 500; }
+em, i { font-style: italic; }
+small, .muted { color: var(--muted); }
+
+a { color: var(--blue-ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }
+
+hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+
+code, kbd { font: inherit; font-size: .95em; }
+code { color: var(--strong); }
+kbd { border: 1px solid var(--line-strong); border-bottom-width: 2px; padding: 0 .35em; border-radius: 3px; }
+pre {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  line-height: 1.3;
+  margin: 0 0 1.25em;
+}
+pre code { color: var(--fg); font-size: inherit; }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 0 0 1.25em; }
+th, td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.3; }
+th { color: var(--muted); font-weight: 400; border-bottom-color: var(--line-strong); }
+td.num, th.num { text-align: right; }
+.table-wrap { overflow-x: auto; }
+
+input, select, textarea, button { font: inherit; color: inherit; }
+input, select, textarea {
+  background: var(--bg); border: 1px solid var(--line-strong); border-radius: 4px; padding: 6px 10px;
+}
+button {
+  background: transparent; border: 1px solid var(--line-strong); border-radius: 4px;
+  padding: 6px 12px; cursor: pointer;
+}
+button:hover { border-color: var(--fg); color: var(--strong); }
+button.primary { border-color: var(--blue); color: var(--blue-ink); }
+
+/* ---------- small helpers ---------- */
+.dense { line-height: 1.3; }
+.prompt::before { content: "› "; color: var(--faint); }         /* sparing: section leads, command lines */
+.tag { display: inline-block; padding: 0 6px; border: 1px solid currentColor; border-radius: 3px; font-size: .85em; line-height: 1.5; }
+.ok   { color: var(--green-ink); }
+.warn { color: var(--yellow-ink); }
+.err  { color: var(--red-ink); }
+.info { color: var(--blue-ink); }
+.dot  { display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: currentColor; vertical-align: .05em; }
+
+@media (max-width: 480px) {
+  body { font-size: 14px; }
+  main { padding: 20px 16px 48px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
