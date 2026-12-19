@@ -45,20 +45,22 @@ async function jevMove(env, game) {
     if (!response.ok) return value(game.dealerHand) < 17 ? "hit" : "stand";
     const answer = (await response.json()).answers?.move;
     if (!answer || !["hit", "stand"].includes(answer.choice)) return value(game.dealerHand) < 17 ? "hit" : "stand";
-    game.jevDecision = { move: answer.choice, confidence: answer.confidence, probabilities: answer.probabilities };
-    return answer.choice;
+    game.jevDecision = { move: answer.choice, confidence: answer.confidence, probabilities: answer.probabilities };    return answer.choice;
   } catch { return value(game.dealerHand) < 17 ? "hit" : "stand"; }
 }
 async function dealerPlay(env, game) {
   for (let draws = 0; draws < 6 && value(game.dealerHand) < 21; draws++) {
-    if (await jevMove(env, game) === "stand") break;
+    const previous = game.jevDecision, total = value(game.dealerHand), move = await jevMove(env, game);
+    // Confidence is null when the house rule stood in for the model.
+    (game.jevDecisions ||= []).push({ move, total, confidence: game.jevDecision === previous ? null : game.jevDecision.confidence });
+    if (move === "stand") break;
     game.dealerHand.push(game.deck.shift());
   }
   compare(game);
 }
 function view(game) {
   const active = game.status === "player_turn";
-  return { id: game.id, dealer: { name: "Jev", hand: active ? [card(game.dealerHand[0]), { hidden: true }] : game.dealerHand.map(card), value: active ? value([game.dealerHand[0]]) : value(game.dealerHand) }, player: { hand: game.playerHand.map(card), value: value(game.playerHand) }, chips: game.chips, wager: game.wager, status: game.status, result: game.result, jevDecision: game.jevDecision || null, availableActions: active ? ["hit", "stand", ...(game.playerHand.length === 2 && game.chips >= game.wager ? ["double"] : [])] : [] };
+  return { id: game.id, dealer: { name: "Jev", hand: active ? [card(game.dealerHand[0]), { hidden: true }] : game.dealerHand.map(card), value: active ? value([game.dealerHand[0]]) : value(game.dealerHand) }, player: { hand: game.playerHand.map(card), value: value(game.playerHand) }, chips: game.chips, wager: game.wager, status: game.status, result: game.result, jevDecision: game.jevDecision || null, jevDecisions: game.jevDecisions || [], availableActions: active ? ["hit", "stand", ...(game.playerHand.length === 2 && game.chips >= game.wager ? ["double"] : [])] : [] };
 }
 function create(body) {
   const chips = body.chips ?? 100, wager = body.wager ?? 10;
