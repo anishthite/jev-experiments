@@ -24,6 +24,12 @@ Open [http://localhost:3000](http://localhost:3000). After your move, the server
 
 Model page: **https://openrouter.ai/~typesafe/jev-latest**
 
+## Interface
+
+Drag a piece or click its square, or use the arrow keys and Enter. The left and right arrows step through the moves. A game resumes from its link, or from the last one played in that browser, for as long as the server still has it.
+
+The pieces are [Chessnut](https://github.com/LexLuengas/chessnut-pieces) by Alexis Luengas, under the Apache 2.0 license in `public/pieces/LICENSE.txt`.
+
 ## API
 
 ```bash
