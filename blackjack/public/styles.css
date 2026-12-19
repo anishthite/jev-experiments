@@ -13,6 +13,7 @@
   --back: #7b1c36;
   --ch: clamp(96px, calc(var(--vh) * 21), 190px);
   --vh: 1vh;
+  --top: 0px;
   --jev: #ffd23f;
   --jev-ink: #2b2205;
   --card-ink: #1d1b22;
@@ -24,10 +25,12 @@
   background: var(--ground);
 }
 @supports (height: 1dvh) { :root { --vh: 1dvh; } }
+/* As an app, the page also sits under the status bar. --vh is 1% of the height below it. */
+@supports (height: 1dvh) and (top: env(safe-area-inset-top)) { :root { --top: env(safe-area-inset-top, 0px); --vh: calc((100dvh - var(--top)) / 100); } }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { height: 100%; }
-body { margin: 0; min-height: calc(var(--vh) * 100); overflow-x: clip; background: var(--ground); -webkit-tap-highlight-color: transparent; }
+body { margin: 0; min-height: calc(var(--vh) * 100 + var(--top)); overflow-x: clip; background: var(--ground); -webkit-tap-highlight-color: transparent; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
@@ -156,7 +159,7 @@ main { flex: 1; display: flex; flex-direction: column; align-items: center; just
 
 /* phones */
 html { overflow-x: clip; }
-body { -webkit-user-select: none; user-select: none; touch-action: manipulation; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+body { -webkit-user-select: none; user-select: none; touch-action: manipulation; padding: var(--top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 dialog { -webkit-user-select: text; user-select: text; }
 .games { min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .games::-webkit-scrollbar { display: none; }

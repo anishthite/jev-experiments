@@ -10,6 +10,8 @@ Play against [Jev by TypeSafe](https://openrouter.ai/~typesafe/jev-latest) acros
 
 [Craps](https://craps.thite.site) belongs to the set too, from its own private repository.
 
+The [`mobile`](mobile) folder has an iPhone app with all four games, and [`art`](art) draws the link previews and icons.
+
 ## Deploys
 
 Every pull request is tested. A push to `main` deploys each game whose folder changed, using the `CLOUDFLARE_API_TOKEN` repository secret. To deploy all three, run the **Test and deploy** workflow by hand.

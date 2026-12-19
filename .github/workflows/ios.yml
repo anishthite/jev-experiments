@@ -1,0 +1,60 @@
+name: iPhone app
+
+on:
+  pull_request:
+    paths: ["mobile/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add aarch64-apple-ios-sim
+      # Tauri would install these itself, but Homebrew refuses when the Tauri tool is an Intel build.
+      - run: brew install xcodegen libimobiledevice
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: tauri-cli@2
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mobile/src-tauri
+      - name: Make the menu open chess by itself after 15 seconds
+        run: echo '<script>setTimeout(() => document.querySelectorAll("a")[2].click(), 15000)</script>' >> mobile/app/index.html
+      - run: mobile/prepare.sh
+      - name: Build for the simulator
+        working-directory: mobile/src-tauri
+        # Tauri builds the app, then fails to package it, because packaging needs a signing team.
+        # The simulator only needs the app, and the next step stops if there is none.
+        run: cargo tauri ios build --debug --target aarch64-sim --ci || echo "::notice::Built without packaging, because there is no signing team."
+      - name: Open it and take screenshots
+        run: |
+          app=$(find ~/Library/Developer/Xcode/DerivedData -path '*-iphonesimulator/Jev.app' -type d | head -1)
+          [ -n "$app" ] || { echo "::error::The app did not build."; exit 1; }
+          lipo -info "$app/Jev"
+          phone=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 1[5-9] Pro \([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$phone"
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl install "$phone" "$app"
+          xcrun simctl launch "$phone" site.thite.jev.ios
+          mkdir shots
+          sleep 8
+          xcrun simctl io "$phone" screenshot shots/menu.png
+          sleep 25
+          xcrun simctl io "$phone" screenshot shots/chess.png
+          xcrun simctl terminate "$phone" site.thite.jev.ios
+          xcrun simctl io "$phone" screenshot shots/home.png
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots
+          if-no-files-found: ignore

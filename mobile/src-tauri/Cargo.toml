@@ -1,0 +1,27 @@
+[package]
+name         = "jev-mobile"
+version      = "0.1.0"
+edition      = "2021"
+rust-version = "1.77.2"
+description  = "Thin iOS shell around the Jev games"
+
+# iOS starts the app through the library. main.rs lets it also run on a computer.
+[lib]
+name       = "jev_mobile_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2 = "0.6"
+
+[profile.release]
+codegen-units = 1
+lto           = true
+opt-level     = "s"
+panic         = "abort"
+strip         = true
