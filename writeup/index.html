@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The dealer that can see your cards</title>
+<meta name="description" content="We tested 40 decision models at blackjack and craps. One plays almost perfectly, one is a brutal dealer, and nothing beats the house.">
+<meta property="og:title" content="The dealer that can see your cards">
+<meta property="og:description" content="We tested 40 decision models at blackjack and craps. One plays almost perfectly, one is a brutal dealer, and nothing beats the house.">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<main>
+<h1>The dealer that can see your cards</h1>
+<p class="lead">At <a href="https://blackjack.thite.site">blackjack.thite.site</a> the dealer is a decision model called Jev. A casino dealer follows a fixed rule. Jev looks at your total, looks at its own, and decides for itself whether to draw. We set out to beat it.</p>
+<p>We didn't. The best possible play against Jev still loses $4.25 of every $100 you bet, about thirteen times what a normal dealer takes. On the way we put 40 decision models through the same hands and found one, Google's Gemini Decision 2, that plays blackjack almost perfectly. Then we moved to craps, where nothing wins either, but one bet is perfectly fair.</p>
+<p class="byline">December 2026. Most of the charts are live, so you can change them, run them and play against them.</p>
+
+<section>
+<h2>Try it first</h2>
+<p>Here is the table. The cards come from a fresh deck each hand, and the dealer plays from Jev's recorded answers. You can hit, stand, or double your bet for exactly one more card.</p>
+<p>Two numbers build up underneath. One is what you won or lost. The other is what your decisions cost you on average, whatever the cards went on to do. They will often disagree, and that disagreement is what the rest of this page is about.</p>
+<figure id="play">
+  <header><b>Blackjack against Jev, $10 a hand</b></header>
+  <div class="hands">
+    <div><h3 id="dealer-name">Jev</h3><div class="cards" id="dealer-cards"></div></div>
+    <div><h3 id="my-name">You</h3><div class="cards" id="my-cards"></div></div>
+  </div>
+  <p class="read" id="play-read" aria-live="polite"></p>
+  <div class="controls" style="margin:10px 0 0"><button id="b-hit">Hit</button><button id="b-stand">Stand</button><button id="b-double">Double</button><button id="b-deal" class="primary">Deal</button></div>
+  <dl class="tally"><div><dt>Hands</dt><dd id="t-hands">0</dd></div><div><dt>Won or lost</dt><dd id="t-net">$0</dd></div><div><dt>Cost of your choices</dt><dd id="t-cost">$0.00</dd></div></dl>
+</figure>
+</section>
+
+<section>
+<h2>Eight hours isn't long enough</h2>
+<p>The first plan was the obvious one: sit down, play for eight hours, and see which strategy comes out ahead. We played 370 hands on the live site before the problem was plain. Blackjack hands swing by a dollar or two for every dollar bet. The gap between a good player and a great one is less than a cent.</p>
+<p>Pick two players below and deal them both a million hands. Watch how long the lines thrash about before they settle on the dashed marks, which are the true answers.</p>
+<figure id="luck">
+  <header><b>Average result per $100 bet, as the hands pile up</b><span>Each player gets their own shuffles. Dashed lines are the exact long-run results.</span></header>
+  <div class="controls">
+    <label><span class="key a"></span><select id="luck-a" aria-label="First player"></select></label>
+    <label><span class="key b"></span><select id="luck-b" aria-label="Second player"></select></label>
+    <span class="seg" id="luck-dealer" role="group" aria-label="Dealer"></span>
+    <button id="luck-run" class="primary">Deal a million hands</button>
+  </div>
+  <svg id="luck-svg" role="img" aria-label="Line chart of each player's average result against number of hands"></svg>
+  <p class="read" id="luck-read" aria-live="polite"></p>
+</figure>
+<p>At 370 hands, the lines say almost nothing. To tell the best model from the runner-up with any confidence, you would need each of them to play about 230,000 hands. In eight hours that is eight hands a second, per player, without a break.</p>
+</section>
+
+<section>
+<h2>So we counted instead</h2>
+<p>A deck has only 52 cards, and blackjack has only a few choices. That makes it small enough to work out completely. Take every possible deal, follow every card that could come next, let the dealer finish, and average the results. What comes out is the exact value of each move, with no luck left in it.</p>
+<p>The example below is a 14 against a 6. Any blackjack book will tell you to stand: the dealer has a weak card and will probably bust. Now switch the dealer to Jev.</p>
+<figure id="value">
+  <header><b>What each move is worth</b><span>Average result for a $100 bet, if you play perfectly afterwards.</span></header>
+  <div class="controls">
+    <label>Your hand <select id="v-hand"></select></label>
+    <label>Dealer shows <select id="v-up"></select></label>
+    <span class="seg" id="v-dealer" role="group" aria-label="Dealer"></span>
+  </div>
+  <div id="v-moves"></div>
+  <p class="read" id="v-read" aria-live="polite"></p>
+  <div id="v-next-title" class="byline" style="margin-top:6px"></div>
+  <div class="next" id="v-next"></div>
+</figure>
+<p>The right move flips. We'll come back to why. First, the counting gives us something useful: a perfect referee. Give it any player's habits and it returns exactly what those habits cost.</p>
+</section>
+
+<section>
+<h2>Forty models, the same 490 questions</h2>
+<p>A decision model doesn't chat. You give it a situation and a list of options, and it picks one. So we asked every decision model on OpenRouter that could play for its move in all 490 combinations of hand and dealer card, then handed the answers to the referee.</p>
+<p>Gemini Decision 2 won clearly. It made the best choice in 253 of the 260 two-card situations, and none of the seven misses costs more than $3 on a $100 bet. Perfect play loses 33 cents per $100 and Gemini loses 39. It even beats the printed strategy chart that casinos let you bring to the table. Jev, as a player, came fifteenth.</p>
+<figure id="models">
+  <div class="two">
+    <div>
+      <h3>Loss per $100 bet</h3>
+      <p class="byline">Top 15 of 40, against a normal dealer. Shorter is better. Dashed rows are for comparison.</p>
+      <div id="rank"></div>
+    </div>
+    <div>
+      <h3 id="map-title"></h3>
+      <div class="controls" style="margin-bottom:8px"><span class="seg" id="map-view" role="group" aria-label="What the model was shown"></span></div>
+      <table class="grid" id="map"></table>
+      <p class="legend"><span>H hit</span><span>S stand</span><span>D double</span></p>
+      <p class="legend"><span><i class="swatch"></i>right, or costs under $1</span><span><i class="swatch c1x" style="background:color-mix(in srgb,var(--red) 22%,var(--bg))"></i>$1 to $10</span><span><i class="swatch" style="background:color-mix(in srgb,var(--red) 42%,var(--bg))"></i>$10 to $30</span><span><i class="swatch" style="background:color-mix(in srgb,var(--red) 66%,var(--bg))"></i>over $30</span></p>
+      <p class="read" id="map-read" aria-live="polite"></p>
+    </div>
+  </div>
+  <figcaption>Choose a model on the left to see every choice it made. Rows are its hand, columns the dealer's card. Color is what a wrong choice costs on a $100 bet each time that hand comes up.</figcaption>
+  <details><summary>All 40 models</summary><div class="table-wrap"><table id="all-models"></table></div></details>
+</figure>
+<p>The maps are worth a minute each, because the models fail in character. Jev stands on almost every stiff hand against a high card, like a nervous beginner. Solar Decide Flash stands on 237 of the 260 hands. Joey 1, in last place, doubles on all 260.</p>
+</section>
+
+<section>
+<h2>Don't make the model add</h2>
+<p>All of those answers came from a prompt that told the model its total. We took that line out for the top 11 models and left only the cards: a king and a nine, say, with no mention of 19.</p>
+<p>All 11 got worse, and most collapsed. Gemini Decision 2 went from losing 39 cents to losing $13.63, because it started doubling on hands like 19. Press <em>Cards only</em> above with Gemini selected and you can see it happen, mostly in the columns for a dealer's 4, 5 and 6. It still knew those were the cards to attack. It had lost track of what it was holding.</p>
+<figure id="cards">
+  <header><b>Loss per $100 bet, with and without the total</b><span><span class="key a"></span>told the total &nbsp; <span class="key b"></span>shown only the cards</span></header>
+  <svg id="cards-svg" role="img" aria-label="Each model's loss with the total given and with only the cards shown"></svg>
+</figure>
+<p>It is the most practical result here. If your code already knows a number, put it in the prompt. Picking the winner mattered far less: the gap between first and fifteenth place was about $3, and leaving out one line of arithmetic cost the winner $13.</p>
+</section>
+
+<section>
+<h2>Then we let them deal</h2>
+<p>A casino dealer draws to 17 and stops, no matter what you have. That rule is the player's best friend. If you stop on 14, the dealer can be sitting on 15, already winning, and still has to take another card. About 30% of the time it busts.</p>
+<p>Jev has no such rule. The game tells it both totals and asks what it would like to do. Holding 15 against your 14, it usually does the sensible thing and stops.</p>
+<figure id="dealer">
+  <div class="two">
+    <div>
+      <h3>How often Jev would draw</h3>
+      <p class="byline">Jev's own stated chance of drawing, in percent. Columns are your total, rows are Jev's. A normal dealer always draws above the dashed line and never below it. Choose a column.</p>
+      <table class="grid heat" id="heat"></table>
+    </div>
+    <div>
+      <h3 id="end-title"></h3>
+      <p class="byline"><span class="key a"></span>Jev &nbsp; <span class="key b"></span>normal dealer</p>
+      <svg id="end-svg" role="img" aria-label="Where the dealer's hand finishes"></svg>
+      <p class="read" id="end-read" aria-live="polite"></p>
+    </div>
+  </div>
+  <figcaption>The left side shows hands with no ace counted as 11. On the right, Jev takes whichever move it rated higher, as it does in the game.</figcaption>
+</figure>
+<p>We gave 37 models the dealer's chair, with the same prompt the live game uses. Having the freedom to choose hurt about half of them. Many stood on tiny totals while the player sat on 20, which is handing money away. Half of the rest simply rediscovered the casino rule. Jev was the toughest of all, by a wide margin.</p>
+<figure id="chairs">
+  <header><b>What a perfect player makes from each dealer, per $100 bet</b><span>One dot per model. Dealers on the left take your money, and dealers on the right give it away.</span></header>
+  <svg id="chairs-svg" role="img" aria-label="Dot plot of 37 dealer models"></svg>
+  <details><summary>All 37 dealers</summary><div class="table-wrap"><table id="all-dealers"></table></div></details>
+</figure>
+<p>It could be worse. A dealer that always drew when behind and always stopped when level or ahead would take $9.15 per $100, even from a perfect player. Jev gets almost halfway there on instinct.</p>
+</section>
+
+<section>
+<h2>How to lose least to Jev</h2>
+<p>If the dealer won't bust for you, the standard advice falls apart. Standing on 12, 13 or 14 and hoping is a losing plan, so you have to go and get a real hand. The doubles shrink too, because a half-decent total no longer holds up.</p>
+<figure id="plan">
+  <header><b>The strategy chart</b><span>Columns are the dealer's card. Outlined squares are where the two charts disagree.</span></header>
+  <div class="controls"><span class="seg" id="plan-view" role="group" aria-label="Chart"></span></div>
+  <table class="grid plan" id="plan-grid"></table>
+  <p class="legend"><span>H hit</span><span>S stand</span><span>D double on your first two cards, otherwise hit</span></p>
+  <p class="read" id="plan-read" aria-live="polite"></p>
+</figure>
+<p>This also scrambles the league table. Being good at blackjack turns out to mean being good against one particular dealer. Gemini Decision 2 loses $8.19 per $100 to Jev. HeyGen's Decision 1 Turbo, ninth in the main contest, does best at $4.91, because it hits every 12, 13 and 14, which happens to be just what Jev calls for. And if Jev plays against itself, the Jev in the player's seat loses $14.31.</p>
+<p>Counting cards won't rescue you, since every hand starts with a new deck. Neither will changing your bet size. You can still get lucky: with the right chart, about one player in five is ahead after 370 hands.</p>
+</section>
+
+<section>
+<h2>Craps has one honest bet</h2>
+<p>Craps looks like chaos, and the table is covered in ways to bet on it. Underneath, it is simpler than blackjack. No bet depends on skill, so each one has a single number: the share of your money the house keeps.</p>
+<figure id="edges">
+  <header><b>What the house keeps from each $100</b></header>
+  <div id="edge-rows"></div>
+</figure>
+<p>At the top is a bet with no house edge at all. Once a point number is set, you can put extra money behind your pass line bet, called <em>odds</em>, and it pays exactly what it should. The casino allows it only on top of a bet that does favor the house. You can't win on average from one fair bet and a dozen bad ones. But you can choose how much of your money is on the fair one, and how long you stay.</p>
+<p>So we changed the question. Start with $1,000. Leave with $2,000 or nothing. What gives you the best chance? In a perfectly fair game the answer would be 50%.</p>
+<figure id="craps">
+  <header><b>$1,000 in, $2,000 or broke</b><span>Each line is one visit to the table. The scale along the bottom stretches: every mark is ten times more rolls.</span></header>
+  <div class="controls"><label>Strategy <select id="c-pick"></select></label><button id="c-run" class="primary">Play 1,000 visits</button></div>
+  <svg id="c-svg" role="img" aria-label="Chips over time for each visit"></svg>
+  <p class="read" id="c-read" aria-live="polite"></p>
+  <div id="c-all"></div>
+  <figcaption>Bars show long runs of at least 40,000 visits per strategy.</figcaption>
+</figure>
+<p>The cautious-looking choice is the worst of the pass line plans. Flat $25 bets feel responsible, but they take nearly 5,000 rolls to reach an ending, and the house takes its 1.41% the whole way. Put almost everything on the odds, size it to land on the goal, and you get within a whisker of a coin flip.</p>
+</section>
+
+<section>
+<h2>Knowing the best bet isn't enough</h2>
+<p>Then the models played craps. First we asked each one to pick the best bet from a list, 56 times over. Then we gave it the $1,000 challenge and let it choose its own stakes.</p>
+<p>The first test was easy: 17 of the 38 models got every question right. Gemini Decision 2 was one of them, and on the challenge it tied for first with 21 others at 49.3%, mostly by putting everything on the pass line. Look at the bottom right corner, though.</p>
+<figure id="scatter">
+  <header><b>Knowing against doing</b><span>Bigger dots are several models with the same result.</span></header>
+  <svg id="s-svg" role="img" aria-label="Scatter plot of best bets picked against chance of doubling"></svg>
+  <details><summary>All 38 models at craps</summary><div class="table-wrap"><table id="all-craps"></table></div></details>
+</figure>
+<p>Groundhog 1 and Microsoft Decision 1.1 chose the best bet every single time and then almost never doubled their money. They picked the right square, put $5 on it, usually skipped the odds, and would have kept that up for more than 40,000 rolls. Every decision looked defensible. Together they were hopeless.</p>
+</section>
+
+<section>
+<h2>What we took away</h2>
+<p>We went looking for a winning strategy and found that neither game has one. The useful lessons were about the models.</p>
+<p><strong>Compute the score if you can.</strong> Playing hands would have taken hundreds of thousands of rounds to separate the top two models. Counting takes about a second per player.</p>
+<p><strong>Give the model the number.</strong> One missing total did more damage than choosing the fifteenth-best model.</p>
+<p><strong>Test the job you actually have.</strong> The best player wasn't the best against Jev. The best dealer was a mediocre player. Two models that knew every best bet couldn't use them.</p>
+<p>And if you want to play Jev anyway, hit your 14. It won't bust for you.</p>
+</section>
+
+<section>
+<h2>How we did it</h2>
+<details><summary>Method, checks and limits</summary>
+<p><strong>Rules.</strong> One fresh 52-card deck per hand, blackjack pays 3 to 2, double on the first two cards, no splitting. The normal dealer stands on every 17.</p>
+<p><strong>Scoring.</strong> Each model's 490 answers went through an exact solver that walks every deal. A separate simulation of 20 million hands gave −0.36% ± 0.05 for Gemini Decision 2, against −0.39% calculated. “Perfect” play can look at your exact cards. A chart that sees only totals loses 38 cents rather than 33.</p>
+<p><strong>Jev as the dealer.</strong> These pages use Jev 1.16's answers to 250 dealer situations. They match 461 of its 487 decisions in the 370 live hands. The mismatches are mostly near 15 and 16, where Jev is close to undecided. Judged by the live hands instead, the best possible loss is about $3.60 rather than $4.25. Two squares of the chart are near ties that the live hands would turn the other way: stand on 15 against a 2, and double 11 against an 8.</p>
+<p><strong>Prompts.</strong> One prompt for every model. A prompt tuned for one of them could move it up. We also tried a short prompt on most models, and for the top 11 we reversed the options and asked again. Gemini Decision 2 stayed first each time the total was given, losing between 39 and 61 cents.</p>
+<p><strong>Left out.</strong> Models built only for other jobs, such as spotting AI-written text, and one that searches the web for every answer. Levanto Sage 2 refused some questions. We counted those as standing, and left it out of craps.</p>
+<p><strong>Craps.</strong> Models were tested on the code behind <a href="https://craps.thite.site">craps.thite.site</a>. The simulator on this page is a separate one for the pass line and field, and its results agree with the game's code to within about one percentage point. Other craps tables may pay differently on the field and allow different odds.</p>
+<p><strong>Cost.</strong> About $2 for more than 100,000 decisions.</p>
+</details>
+<p>The answers, the solver and the simulators are in the <a href="https://github.com/anishthite/jev-experiments/tree/main/writeup">jev-experiments repository</a>. The experiments and this page were made with Claude Code.</p>
+<p>Play for yourself: <a href="https://blackjack.thite.site">blackjack</a>, <a href="https://craps.thite.site">craps</a>, <a href="https://poker.thite.site">poker</a>, <a href="https://chess.thite.site">chess</a>.</p>
+</section>
+</main>
+<div id="tip" hidden></div>
+<script src="data.js"></script>
+<script src="sims.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
