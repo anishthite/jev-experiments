@@ -1,6 +1,13 @@
-import test from "node:test";import assert from "node:assert/strict";import {card,evaluate,createGame,publicState,act,runJev} from "../src/game.js";
+import test from "node:test";import assert from "node:assert/strict";import {card,evaluate,createGame,startHand,publicState,act,runJev} from "../src/game.js";
 const cards=s=>s.split(" ").map(card);
 test("evaluator recognizes wheel straight",()=>assert.equal(evaluate(cards("As 2d 3c 4h 5s 9d Tc")).name,"Straight"));
 test("evaluator ranks full house",()=>assert.deepEqual(evaluate(cards("As Ad Ac Kh Ks 2d 3c")).rank.slice(0,3),[6,14,13]));
 test("private Jev cards stay hidden",()=>{const g=createGame();assert.equal(publicState(g).players.jev.hole,null);assert.equal(publicState(g).players.human.hole.length,2)});
 test("human can complete a hand",()=>{const g=createGame();let guard=0;while(g.hand.street!=="complete"&&guard++<30){if(g.hand.toAct==="human"){const l=publicState(g).legalActions;act(g,"human",l.check?"check":l.call?"call":"fold")}runJev(g)}assert.equal(g.hand.street,"complete");assert.equal(g.players.human.stack+g.players.jev.stack,2000)});
+// Next hand: the button moves to the other seat, so set who had it last.
+const shortStack=(human,jev,button)=>{const g=createGame({startingStack:1000});g.players.human.stack=human;g.players.jev.stack=jev;g.button=button==="human"?"jev":"human";startHand(g);return g};
+const total=g=>g.players.human.stack+g.players.jev.stack+(g.hand.street==="complete"?0:g.hand.pot);
+test("a big blind shorter than the small blind goes straight to showdown",()=>{const g=shortStack(1997,3,"human");assert.equal(g.hand.street,"complete");assert.equal(g.hand.board.length,5);assert.equal(g.hand.pot,6);assert.equal(total(g),2000)});
+test("a small blind that is all in goes straight to showdown",()=>{const g=shortStack(4,1996,"human");assert.equal(g.hand.street,"complete");assert.equal(g.hand.pot,8);assert.equal(total(g),2000)});
+test("calling all in for less than the big blind returns the unmatched chips",()=>{const g=shortStack(8,1992,"human");assert.equal(g.hand.toAct,"human");act(g,"human","call");assert.equal(g.hand.street,"complete");assert.equal(g.hand.pot,16);assert.equal(total(g),2000)});
+test("matches always finish and never create or lose chips",()=>{for(let m=0;m<150;m++){const g=createGame({startingStack:120});let steps=0;while(g.status!=="gameOver"&&steps++<3000){if(g.hand.street==="complete"){startHand(g);runJev(g);continue}const l=publicState(g).legalActions,options=[l.fold&&["fold"],l.check&&["check"],l.call&&["call"],l.raise&&["raise",l.raise.minTo],l.raise&&["raise",l.raise.maxTo]].filter(Boolean);assert.ok(options.length,"human has a legal action");act(g,"human",...options[Math.floor(Math.random()*options.length)]);runJev(g);assert.equal(total(g),240)}assert.equal(g.status,"gameOver")}});
