@@ -30,6 +30,10 @@ Drag a piece or click its square, or use the arrow keys and Enter. The left and 
 
 The pieces are [Chessnut](https://github.com/LexLuengas/chessnut-pieces) by Alexis Luengas, under the Apache 2.0 license in `public/pieces/LICENSE.txt`.
 
+## Deploy
+
+`wrangler deploy` publishes `worker.js` and `public/` to chess.thite.site. `server.js` is the same API for running locally. The Worker keeps games in memory, so a game is lost when Cloudflare restarts it.
+
 ## API
 
 ```bash

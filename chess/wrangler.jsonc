@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jev-chess",
+  "account_id": "38136d7e8e51d4450fd5687cdba2ce2a",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-07",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "observability": { "enabled": true }
+}

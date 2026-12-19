@@ -4,9 +4,9 @@ Play against [Jev by TypeSafe](https://openrouter.ai/~typesafe/jev-latest) acros
 
 | Game | Source | Live |
 | --- | --- | --- |
-| ♟️ Chess | [Open chess](./chess/) | Run locally |
-| ♠️ Poker | [Open poker](./poker/) | [Play poker](https://jev-poker.anishthite.workers.dev) |
-| 🂡 Blackjack | [Open blackjack](./blackjack/) | [Play blackjack](https://blackjack-with-jev.anishthite.workers.dev) |
+| ♟️ Chess | [Open chess](./chess/) | [Play chess](https://chess.thite.site) |
+| ♠️ Poker | [Open poker](./poker/) | [Play poker](https://poker.thite.site) |
+| 🂡 Blackjack | [Open blackjack](./blackjack/) | [Play blackjack](https://blackjack.thite.site) |
 
 ## Local development
 
