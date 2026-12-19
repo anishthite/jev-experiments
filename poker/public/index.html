@@ -1,4 +1,14 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071710"><title>Heads Up with Jev</title><link rel="stylesheet" href="/styles.css"><!-- social preview -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c3b8f">
+<title>Heads Up with Jev</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 58'%3E%3Crect x='6' width='46' height='58' rx='11' fill='%23ffd23f'/%3E%3Cpath d='M21 22v6M37 22v6M22 40h14' stroke='%232b2205' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<!-- social preview -->
 <meta name="description" content="Play heads-up poker against Jev, a small language model that bets, bluffs and folds on its own.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="thite.site">
@@ -15,7 +25,72 @@
 <meta name="twitter:description" content="Play heads-up poker against Jev, a small language model that bets, bluffs and folds on its own.">
 <meta name="twitter:image" content="https://poker.thite.site/og.png">
 <meta name="twitter:image:alt" content="Heads Up with Jev">
-</head><body><main class="shell"><header><a class="brand" href="/">JEV<span>♠</span>POKER</a><div class="live"><i></i> HEADS UP · NLH</div><button class="icon" id="help" aria-label="How to play">?</button></header><section class="table-wrap"><div class="felt"><div class="rail"></div><div class="seat opponent"><div class="avatar jev">J</div><div><b>Jev <em class="model-badge">AI</em></b><small><span id="jev-stack">1,000</span> chips</small></div><span class="dealer" id="jev-dealer">D</span></div><div class="cards opponent-cards" id="jev-cards"></div><div class="hand-name opponent-hand" id="jev-hand"></div><div class="center"><div class="pot-label"><i class="chip"></i> POT <strong id="pot">15</strong></div><div class="board" id="board"></div><div class="street" id="street">PREFLOP</div></div><div class="cards hero-cards" id="hero-cards"></div><div class="hand-name hero-hand" id="hero-hand"></div><div class="seat hero"><div class="avatar">Y</div><div><b>You</b><small><span id="hero-stack">1,000</span> chips</small></div><span class="dealer" id="hero-dealer">D</span></div></div></section><section class="panel"><div class="message" id="message"><strong>Your move</strong><span>Jev is waiting.</span></div><div class="actions" id="actions"></div><div class="history"><span id="hand-label">HAND 01</span><p id="last-action">Blinds are posted. Cards are in the air.</p></div></section><footer><span>Texas Hold’em · Blinds 5/10</span><button id="new-game">New match</button><button id="api-link">API</button></footer></main><dialog id="modal"><button class="close" aria-label="Close">×</button><h2>Play Jev heads up</h2><p>You each start with 1,000 chips. The dealer posts the small blind and acts first before the flop. Make the best five-card hand—or make Jev fold.</p><h3>Programmatic API</h3><pre>POST /api/games
-POST /api/games/:id/actions
-{ "revision": 1, "type": "call" }
-POST /api/games/:id/next-hand</pre><p class="muted">Actions: <code>fold</code>, <code>check</code>, <code>call</code>, <code>raise</code>. A raise amount is the total bet for that street.</p></dialog><div class="toast" id="toast"></div><script type="module" src="/app.js"></script></body></html>
+</head>
+<body>
+<header class="top">
+  <nav class="games" aria-label="Games"><a href="https://blackjack.thite.site">Blackjack</a><a href="/" aria-current="page">Poker</a><a href="https://chess.thite.site">Chess</a></nav>
+  <div class="top-right">
+    <button class="link" id="help">Rules</button>
+    <button class="link" id="new-match">New match</button>
+  </div>
+</header>
+
+<main>
+  <section class="jev" aria-label="Jev">
+    <div class="face" id="face" data-mood="idle"></div>
+    <div class="bubble" id="bubble" role="status"></div>
+  </section>
+
+  <section class="side theirs" aria-label="Jev's cards">
+    <div class="hand" id="jev-cards"></div>
+    <div class="total"><span id="jev-stack"></span><i class="button" id="jev-button" title="Dealer">D</i></div>
+  </section>
+  <div class="bet" id="jev-bet"></div>
+
+  <section class="table" aria-label="Table">
+    <div class="pot" id="pot" role="status"></div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <div class="bet" id="human-bet"></div>
+  <section class="side" aria-label="Your cards">
+    <div class="hand" id="human-cards"></div>
+    <div class="total"><span id="human-stack"></span><i class="button" id="human-button" title="Dealer">D</i></div>
+  </section>
+  <p class="holding" id="holding"></p>
+
+  <section class="controls" aria-label="Controls">
+    <div class="sizing" id="sizing">
+      <input type="range" id="size" aria-label="Bet size">
+      <div class="presets"><button data-size="min">Min</button><button data-size="half">½ pot</button><button data-size="pot">Pot</button><button data-size="max">All in</button></div>
+    </div>
+    <div class="buttons" id="playing">
+      <button class="btn" id="fold">Fold<kbd>F</kbd></button>
+      <button class="btn main" id="call"></button>
+      <button class="btn main" id="raise"></button>
+    </div>
+    <div class="buttons" id="after" hidden><button class="btn main" id="next"></button></div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <h2>Heads-up Texas Hold’em</h2>
+  <p>You and Jev each start with 1,000 chips. The blinds are 5 and 10. Make the best five cards from your two and the five on the table, or bet enough that Jev folds. The match ends when one of you has every chip.</p>
+  <p>The dealer (D) posts the small blind, acts first before the flop, and acts last after it.</p>
+  <p>There is also a JSON API:</p>
+  <pre>POST /api/games
+GET  /api/games/:id
+POST /api/games/:id/actions    {"revision":1,"type":"call"}
+POST /api/games/:id/next-hand  {"revision":12}</pre>
+  <p>Actions are fold, check, call and raise. A raise also needs an amount, which is your total bet for that round.</p>
+  <div class="row"><button class="btn main" data-close>Got it</button></div>
+</dialog>
+<dialog id="confirm">
+  <h2>Start a new match?</h2>
+  <p>You will both go back to 1,000 chips.</p>
+  <div class="row"><button class="btn" data-close>Keep playing</button><button class="btn main" id="restart">New match</button></div>
+</dialog>
+<div class="toast" id="toast" role="alert"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
