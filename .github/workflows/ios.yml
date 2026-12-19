@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup target add aarch64-apple-ios-sim
+      # Tauri would install these itself, but Homebrew refuses when the Tauri tool is an Intel build.
+      - run: brew install xcodegen libimobiledevice
       - uses: taiki-e/install-action@v2
         with:
           tool: tauri-cli@2
