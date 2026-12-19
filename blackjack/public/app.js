@@ -239,7 +239,7 @@ $("#again").onclick = deal;
 $("#change").onclick = () => busy || bettingScreen();
 $("#refill").onclick = () => { save = { ...fresh }; persist(); bettingScreen(); };
 document.querySelectorAll("[data-act]").forEach((b) => { b.onclick = () => act(b.dataset.act); });
-$("#help").onclick = () => $("#rules").showModal();
+$("#help").onclick = () => { $("#rules").showModal(); $("#rules").scrollTop = 0; };
 $("[data-close]").onclick = () => $("#rules").close();
 $("#rules").onclick = (e) => { if (e.target === $("#rules")) $("#rules").close(); };
 // Drop focus after a mouse or touch click, so Space deals instead of pressing the last chip again.
