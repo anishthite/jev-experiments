@@ -1,0 +1,82 @@
+name: Test and deploy
+
+# Pull requests are tested. Pushes to main are tested, then each game that changed is deployed.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch: # deploys all three
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        game: [blackjack, poker, chess]
+    defaults:
+      run:
+        working-directory: ${{ matrix.game }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - name: Check the Worker builds
+        run: npx --yes wrangler@4 deploy --dry-run
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [blackjack, poker, chess]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: See if this game changed
+        id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Deploying restarts the Worker, which drops chess games in progress, so skip games that did not change.
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE" 2>/dev/null && git diff --quiet "$BEFORE" "$GITHUB_SHA" -- "${{ matrix.game }}"; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "${{ matrix.game }} did not change."
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changed.outputs.deploy == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: steps.changed.outputs.deploy == 'true'
+        run: npm install --no-audit --no-fund
+        working-directory: ${{ matrix.game }}
+      - if: steps.changed.outputs.deploy == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: ${{ matrix.game }}
+          wranglerVersion: "4"
+          command: deploy
+      - if: steps.changed.outputs.deploy == 'true'
+        name: Check the live site
+        run: |
+          for try in 1 2 3 4 5 6; do
+            sleep 10
+            curl -fsS "https://${{ matrix.game }}.thite.site/app.js" | cmp -s - "${{ matrix.game }}/public/app.js" && exit 0
+          done
+          echo "::error::${{ matrix.game }}.thite.site is not serving this commit."
+          exit 1

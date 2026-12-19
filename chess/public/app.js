@@ -181,7 +181,7 @@ function begin(next) {
 async function newGame(playerColor) {
   jev("idle", "Setting up the board.");
   try { begin(await request("/api/games", { playerColor })); }
-  catch (e) { toast(e.message); jev("sad", "I couldn't start a game. Try New game."); }
+  catch (e) { toast(e.message); jev("sad", "I couldn't start a game. Try New."); }
 }
 async function move(from, to, promotion) {
   const legal = game.legalMoves.filter((m) => m.from === from && m.to === to);
@@ -248,6 +248,7 @@ function choosePromotion(from, to) {
     b.onclick = () => { $("#promote").close(); move(from, to, t); };
     return b;
   }));
+  promotePressed = false;
   $("#promote").showModal();
 }
 
@@ -340,12 +341,17 @@ $("#help").onclick = () => {
   const url = `${location.origin}/api/games/${game?.id || "GAME_ID"}`;
   $("#api-code").textContent = `# Position and legal moves\ncurl ${url}\n\n# Make a move\ncurl -X POST ${url}/moves \\\n  -H 'Content-Type: application/json' \\\n  -d '{"from":"e2","to":"e4"}'\n\n# Ask Jev to reply\ncurl -X POST ${url}/jev-move`;
   $("#api").showModal();
+  $("#api").scrollTop = 0;
 };
 $("#copy").onclick = async () => {
   try { await navigator.clipboard.writeText($("#api-code").textContent); $("#copy").textContent = "Copied"; }
   catch { $("#copy").textContent = "Copy failed"; }
   setTimeout(() => { $("#copy").textContent = "Copy"; }, 1600);
 };
+// A tap opens this dialog on pointerdown, so the click from that same tap must not choose a piece or close it.
+let promotePressed = false;
+$("#promote").addEventListener("pointerdown", () => { promotePressed = true; });
+$("#promote").addEventListener("click", (e) => { if (e.detail && !promotePressed) e.stopImmediatePropagation(); }, true);
 document.querySelectorAll("dialog").forEach((d) => {
   d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
   d.addEventListener("close", () => { if (d.id === "promote" && game) { selected = null; draw(); } });

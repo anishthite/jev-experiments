@@ -8,6 +8,12 @@ Play against [Jev by TypeSafe](https://openrouter.ai/~typesafe/jev-latest) acros
 | ♠️ Poker | [Open poker](./poker/) | [Play poker](https://poker.thite.site) |
 | 🂡 Blackjack | [Open blackjack](./blackjack/) | [Play blackjack](https://blackjack.thite.site) |
 
+[Craps](https://craps.thite.site) belongs to the set too, from its own private repository.
+
+## Deploys
+
+Every pull request is tested. A push to `main` deploys each game whose folder changed, using the `CLOUDFLARE_API_TOKEN` repository secret. To deploy all three, run the **Test and deploy** workflow by hand.
+
 ## Local development
 
 Each game is self-contained. Enter its directory and follow its README:

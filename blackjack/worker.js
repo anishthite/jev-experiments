@@ -1,3 +1,5 @@
+import { WorkerEntrypoint } from "cloudflare:workers";
+
 const games = new Map();
 const SUITS = ["clubs", "diamonds", "hearts", "spades"];
 const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
@@ -85,6 +87,22 @@ async function act(env, game, action) {
     if (value(game.playerHand) > 21) settle(game, "lose"); else if (value(game.playerHand) === 21) await dealerPlay(env, game);
   } else await dealerPlay(env, game);
   return view(game);
+}
+/**
+ * Lets another Worker on this account ask Jev a question over a service binding. It has no public address.
+ * craps.thite.site uses it, so the OpenRouter key lives in one place.
+ */
+export class JevDecisions extends WorkerEntrypoint {
+  async decide({ state, questions }) {
+    const response = await fetch("https://openrouter.ai/api/alpha/decisions", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${this.env.OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "~typesafe/jev-latest", state, questions }),
+      signal: AbortSignal.timeout(15_000)
+    });
+    if (!response.ok) throw new Error(`OpenRouter returned ${response.status}`);
+    return (await response.json()).answers;
+  }
 }
 const json = (data, status = 200) => Response.json(data, { status });
 export default { async fetch(request, env) {

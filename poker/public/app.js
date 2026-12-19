@@ -262,7 +262,7 @@ $("#size").onkeydown = (e) => {
   if (step) { e.preventDefault(); setSize(size + step); }
 };
 document.querySelectorAll("[data-size]").forEach((b) => { b.onclick = () => preset(b.dataset.size); });
-$("#help").onclick = () => $("#rules").showModal();
+$("#help").onclick = () => { $("#rules").showModal(); $("#rules").scrollTop = 0; };
 $("#new-match").onclick = () => busy || $("#confirm").showModal();
 $("#restart").onclick = () => { $("#confirm").close(); newMatch(); };
 document.querySelectorAll("dialog").forEach((d) => {

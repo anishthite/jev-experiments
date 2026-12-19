@@ -98,7 +98,7 @@ dialog .btn.main { background: #1d1b22; color: #fff; }
 
 /* table */
 body { display: flex; flex-direction: column; }
-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: clamp(4px, .calc(var(--vh) * 9), 12px); width: 100%; max-width: 940px; margin: 0 auto; padding: 0 16px max(18px, env(safe-area-inset-bottom)); }
+main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: clamp(4px, calc(var(--vh) * .9), 12px); width: 100%; max-width: 940px; margin: 0 auto; padding: 0 16px max(18px, env(safe-area-inset-bottom)); }
 .side { position: relative; display: grid; justify-items: center; width: 100%; padding-bottom: 10px; }
 .theirs { --ch: clamp(66px, calc(var(--vh) * 12.5), 124px); }
 .hand { gap: 6px; }
@@ -145,3 +145,34 @@ main { flex: 1; display: flex; flex-direction: column; align-items: center; just
 @media (max-height: 740px) { .top { padding-top: 6px; padding-bottom: 6px; } .face { width: 36px; height: 46px; } .pot { min-height: 40px; } .btn { min-height: 46px; } .controls { gap: 8px; min-height: 92px; } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* phones */
+html { overflow-x: clip; }
+body { -webkit-user-select: none; user-select: none; touch-action: manipulation; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+dialog { -webkit-user-select: text; user-select: text; }
+.games { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.games::-webkit-scrollbar { display: none; }
+.top-right { flex: none; }
+@media (max-width: 760px), (max-height: 500px) { .games a, .link { display: inline-flex; align-items: center; min-height: 40px; white-space: nowrap; } .top { padding-block: 4px; } }
+@media (max-width: 420px) { .top { gap: 4px; } .games a, .link { padding: 8px 5px; font-size: .9rem; } }
+
+.controls { grid-template-columns: minmax(0, 1fr); }
+#size { touch-action: pan-y; }
+@media (max-width: 520px) and (min-height: 720px) { .sizing { flex-wrap: wrap; } #size { flex: 1 0 100%; } .presets { flex: 1 0 100%; } .presets button { flex: 1; min-height: 40px; } }
+@media (max-width: 350px) { .buttons { gap: 6px; } .buttons .btn { padding: 0 4px; font-size: .95rem; } .sizing { gap: 6px; } .presets { gap: 3px; } .presets button { padding: 0 6px; font-size: .86rem; } }
+@media (max-height: 740px) { main { gap: 2px; padding-bottom: max(8px, env(safe-area-inset-bottom)); } .pot small { font-size: .9rem; } }
+@media (max-height: 650px) {
+  :root { --ch: 78px; }
+  main { gap: 2px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .theirs { --ch: 58px; }
+  .board { --ch: min(72px, 24vw); }
+  .pot { min-height: 32px; } .pot strong { font-size: 1.35rem; } .pot small { font-size: .9rem; }
+  .controls:has(#after:not([hidden])) { min-height: 46px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  main { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: auto 26px 26px auto 24px auto; gap: 2px 20px; align-content: center; }
+  .jev { grid-area: 1 / 1; justify-self: center; } .table { grid-area: 2 / 1 / 5 / 2; } .controls { grid-area: 5 / 1 / 7 / 2; min-height: 92px; }
+  .theirs { grid-area: 1 / 2; } #jev-bet { grid-area: 2 / 2; justify-self: center; } #human-bet { grid-area: 3 / 2; justify-self: center; } .side:not(.theirs) { grid-area: 4 / 2; } .holding { grid-area: 5 / 2; justify-self: center; }
+  .table { align-self: center; }
+}
+@media (max-height: 545px) and (orientation: portrait) { :root { --ch: 68px; } .theirs { --ch: 52px; } .board { --ch: 64px; } }
