@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#071711">
-  <title>Blackjack with Jev</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='25' font-size='27'%3E♠%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7b1c36">
+<title>Blackjack with Jev</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 58'%3E%3Crect x='6' width='46' height='58' rx='11' fill='%23ffd23f'/%3E%3Cpath d='M21 22v6M37 22v6M22 40h14' stroke='%232b2205' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/styles.css">
 <!-- social preview -->
 <meta name="description" content="Play heads-up blackjack against Jev, a small language model that calls its own hits and stands.">
 <meta property="og:type" content="website">
@@ -26,61 +27,74 @@
 <meta name="twitter:image:alt" content="Blackjack with Jev">
 </head>
 <body>
-  <div class="grain" aria-hidden="true"></div>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="Blackjack home"><span class="brand-mark">♠</span><span>BLACKJACK</span></a>
-    <div class="bankroll-pill"><span>Bankroll</span><strong id="bankroll">$1,000</strong></div>
-  </header>
+<header class="top">
+  <nav class="games" aria-label="Games"><a href="/" aria-current="page">Blackjack</a><a href="https://poker.thite.site">Poker</a><a href="https://chess.thite.site">Chess</a></nav>
+  <div class="top-right">
+    <button class="link" id="help">Rules</button>
+    <div class="bank"><span>Chips</span> <strong id="bank">$1,000</strong></div>
+  </div>
+</header>
 
-  <main>
-    <section class="table" aria-label="Blackjack table">
-      <div class="table-line" aria-hidden="true"></div>
-      <div class="seat dealer-seat">
-        <div class="player-label">
-          <img src="/jev.svg" alt="" class="avatar">
-          <div><strong>Jev <span class="live-dot" aria-label="AI online"></span></strong><span>Powered by TypeSafe decisions</span></div>
-        </div>
-        <div id="dealer-score" class="score" aria-live="polite">—</div>
-        <div id="dealer-hand" class="hand" aria-label="Dealer hand"></div>
-      </div>
+<main>
+  <section class="jev" aria-label="Jev, the dealer">
+    <div class="face" id="face" data-mood="idle"></div>
+    <div class="bubble" id="bubble" role="status"></div>
+  </section>
 
-      <div class="center-message" aria-live="polite">
-        <p id="eyebrow">THE TABLE IS OPEN</p>
-        <h1 id="status">Place your wager</h1>
-        <p id="substatus">Blackjack pays 3 to 2 · Jev calls his own shots</p>
-      </div>
+  <section class="side" aria-label="Jev's hand">
+    <div class="hand" id="dealer"></div>
+    <div class="total" id="dealer-total" hidden></div>
+  </section>
 
-      <div class="seat player-seat">
-        <div id="player-hand" class="hand" aria-label="Your hand"></div>
-        <div class="player-row">
-          <div class="player-label you"><span class="avatar monogram">YOU</span><div><strong>Your hand</strong><span id="bet-label">No wager</span></div></div>
-          <div id="player-score" class="score">—</div>
-        </div>
-      </div>
-    </section>
+  <section class="middle">
+    <svg class="arc" viewBox="0 0 900 90" aria-hidden="true">
+      <path id="curve" d="M20 14Q450 118 880 14" fill="none"/>
+      <text><textPath href="#curve" startOffset="50%" text-anchor="middle">Blackjack pays 3 to 2</textPath></text>
+    </svg>
+    <div class="result" id="result" role="status"></div>
+  </section>
 
-    <section class="controls" aria-label="Game controls">
-      <div id="betting-controls" class="betting-controls">
-        <div class="wager-heading"><span>Choose your wager</span><button id="clear-bet" class="text-button">Clear</button></div>
-        <div class="chips" id="chips">
-          <button class="chip chip-5" data-value="5" aria-label="Add 5 dollar chip"><span>$5</span></button>
-          <button class="chip chip-25" data-value="25" aria-label="Add 25 dollar chip"><span>$25</span></button>
-          <button class="chip chip-100" data-value="100" aria-label="Add 100 dollar chip"><span>$100</span></button>
-          <button class="chip chip-500" data-value="500" aria-label="Add 500 dollar chip"><span>$500</span></button>
-        </div>
-        <div class="wager-total"><span>Wager</span><strong id="wager">$0</strong></div>
-        <button id="deal" class="primary" disabled>Deal cards <kbd>Space</kbd></button>
+  <section class="side" aria-label="Your hand">
+    <div class="spot" id="spot"><div class="stack" id="stack"></div><span id="spot-label">Your bet</span></div>
+    <div class="hand" id="player" hidden></div>
+    <div class="total" id="player-total" hidden></div>
+  </section>
+
+  <section class="controls" aria-label="Controls">
+    <div id="betting">
+      <div class="chips">
+        <button class="chip c5" data-value="5" aria-label="Add $5">5</button>
+        <button class="chip c25" data-value="25" aria-label="Add $25">25</button>
+        <button class="chip c100" data-value="100" aria-label="Add $100">100</button>
+        <button class="chip c500" data-value="500" aria-label="Add $500">500</button>
       </div>
-      <div id="play-controls" class="play-controls" hidden>
-        <button id="hit" class="primary">Hit <kbd>H</kbd></button>
-        <button id="stand" class="secondary">Stand <kbd>S</kbd></button>
-        <button id="double" class="secondary">Double <kbd>D</kbd></button>
-        <button id="new-round" class="primary" hidden>Play again <kbd>Space</kbd></button>
-      </div>
-      <p id="error" class="error" role="alert"></p>
-    </section>
-  </main>
-  <footer><span>Blackjack pays 3:2</span><i></i><span>Jev decides every move live</span></footer>
-  <script src="/app.js" defer></script>
+      <div class="buttons"><button class="btn" id="clear">Clear</button><button class="btn main" id="deal">Deal</button></div>
+    </div>
+    <p id="bet-line" hidden></p>
+    <div class="buttons" id="playing" hidden>
+      <button class="btn main" data-act="hit">Hit<kbd>H</kbd></button>
+      <button class="btn main" data-act="stand">Stand<kbd>S</kbd></button>
+      <button class="btn" data-act="double">Double<kbd>D</kbd></button>
+    </div>
+    <div class="buttons" id="after" hidden>
+      <button class="btn" id="change">Change bet</button>
+      <button class="btn main" id="again"></button>
+    </div>
+    <div class="buttons" id="broke" hidden><button class="btn main" id="refill">Take another $1,000</button></div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <h2>Beat Jev to 21</h2>
+  <p>Get closer to 21 than Jev without going over. Face cards count as 10, and an ace counts as 1 or 11. Double takes one more card for twice the bet.</p>
+  <p>Jev is a small language model, not a house rule. It decides whether to hit or stand each time, so it can take a card on 17 or stop on 14.</p>
+  <p>There is also a JSON API:</p>
+  <pre>POST /api/games              {"chips":1000,"wager":25}
+POST /api/games/:id/actions  {"action":"hit"}
+GET  /api/games/:id</pre>
+  <div class="row"><button class="btn main" data-close>Got it</button></div>
+</dialog>
+<div class="toast" id="toast" role="alert"></div>
+<script type="module" src="/app.js"></script>
 </body>
 </html>

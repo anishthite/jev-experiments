@@ -38,4 +38,6 @@ Valid actions are `hit`, `stand`, and `double`. Fetch current state with:
 curl http://localhost:3000/api/games/GAME_ID
 ```
 
+In the deployed version, `jevDecisions` lists each choice Jev made in the hand, such as `{"move":"hit","total":14,"confidence":0.62}`. Confidence is `null` when the model was unavailable and a fixed rule (hit below 17) chose instead.
+
 Games are held in memory and reset when the process restarts. Jev uses the TypeSafe `~typesafe/jev-latest` decision model through OpenRouter to choose whether to hit or stand; natural blackjack pays 3:2. Production requires the `OPENROUTER_API_KEY` Wrangler secret.
