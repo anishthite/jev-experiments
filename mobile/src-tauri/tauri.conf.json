@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Jev",
+  "version": "0.1.0",
+  "identifier": "site.thite.jev.ios",
+  "build": { "frontendDist": "../app" },
+  "app": {
+    "windows": [{ "label": "main", "title": "Jev", "backgroundColor": "#1d1b22" }],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "category": "Game",
+    "shortDescription": "Blackjack, poker, chess and craps with Jev",
+    "iOS": { "minimumSystemVersion": "15.0" }
+  }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Link preview art</title>
+<!-- Draws each game's og.png (1200x630) and the app icons. See art/README.md. -->
+<link rel="stylesheet" href="/blackjack/public/styles.css">
+<style>
+  body { --vh: 1px; display: block; position: relative; width: 1200px; height: 630px; min-height: 0; overflow: hidden; }
+  body > * { position: absolute; }
+  h1 { left: 70px; top: 62px; font-size: 148px; font-weight: 800; line-height: .9; letter-spacing: -.03em; }
+  h1 span { display: block; color: var(--jev); }
+  .say { left: 74px; top: 352px; font-size: 42px; font-weight: 600; line-height: 1.15; }
+  .face { width: 300px; height: 378px; border-radius: 72px; }
+  .card { position: absolute; box-shadow: 0 10px 30px rgb(0 0 0 / .28); }
+  .chip { position: absolute; width: 150px; height: 150px; border-width: 15px; font-size: 44px; display: grid; place-items: center; box-shadow: 0 8px 0 rgb(0 0 0 / .28); }
+  .die { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: 210px; height: 210px; padding: 26px; border-radius: 40px; background: #fff; box-shadow: 0 12px 0 #cdbbe6, 0 26px 40px rgb(0 0 0 / .3); }
+  .die i { place-self: center; width: 40px; height: 40px; border-radius: 50%; background: #1d1b22; }
+  .row { left: 0; display: flex; }
+  .row b { display: grid; place-items: center; width: 180px; height: 180px; }
+  .row img { width: 164px; }
+</style>
+<body></body>
+<script type="module">
+import { cardEl } from "/blackjack/public/cards.js";
+const game = new URLSearchParams(location.search).get("game"), icon = new URLSearchParams(location.search).get("icon");
+const GROUND = { blackjack: "#7b1c36", poker: "#1c3b8f", chess: "#14573f", craps: "#47277a" };
+const FACES = {
+  idle: '<path d="M15 22v6M31 22v6M16 40h14"/>',
+  peek: '<path d="M14 15v6M30 15v6"/>',
+  look: '<path d="M11 24v6M27 24v6M15 41h9"/>',
+  happy: '<path d="M11 27q4-6 8 0M27 27q4-6 8 0M14 37q9 10 18 0"/>',
+};
+const body = document.body, root = document.documentElement.style;
+const add = (html) => body.insertAdjacentHTML("beforeend", html);
+const face = (mood, style) => add(`<div class="face" style="${style}"><svg viewBox="0 0 46 58" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round">${FACES[mood]}</svg></div>`);
+const card = (rank, suit, height, style) => { const el = cardEl(rank, suit); el.style.cssText = `--ch:${height}px;${style}`; body.append(el); };
+const chip = (value, style) => add(`<div class="chip c${value}" style="${style}">${value}</div>`);
+const die = (spots, style) => add(`<div class="die" style="${style}">${spots.map((s) => `<i style="grid-area:${s}"></i>`).join("")}</div>`);
+const text = (title, say) => add(`<h1>${title}<span>with Jev</span></h1><p class="say">${say}</p>`);
+root.setProperty("--ground", GROUND[game] || "#14573f");
+root.setProperty("--back", GROUND[game]);
+
+if (icon) {
+  // The face fills the whole square, because iOS rounds the corners itself.
+  body.style.cssText = `width:${icon}px;height:${icon}px;background:${game ? GROUND[game] : "var(--jev)"}`;
+  const h = icon * (game ? .74 : 1.02), w = h * 46 / 58;
+  face("happy", `width:${w}px;height:${h}px;border-radius:${w * .24}px;left:${(icon - w) / 2}px;top:${(icon - h) / 2}px`);
+} else if (game === "blackjack") {
+  text("Blackjack", "A small AI that hits,<br>stands and gloats.");
+  face("happy", "left:812px;top:34px;transform:rotate(5deg)");
+  card("A", "s", 350, "left:656px;top:344px;transform:rotate(-13deg)");
+  card("K", "h", 350, "left:862px;top:368px;transform:rotate(6deg)");
+  chip(100, "left:1086px;top:470px;transform:rotate(14deg)");
+} else if (game === "poker") {
+  text("Poker", "A small AI that bets,<br>bluffs and folds.");
+  face("peek", "left:780px;top:62px;transform:rotate(-3deg)");
+  card(null, null, 430, "left:668px;top:280px;transform:rotate(-14deg)");
+  card(null, null, 430, "left:852px;top:272px;transform:rotate(9deg)");
+  chip(25, "left:1066px;top:500px;transform:rotate(-10deg)");
+  chip(5, "left:1096px;top:410px;transform:rotate(12deg)");
+  chip(100, "left:590px;top:516px;transform:rotate(8deg)");
+} else if (game === "chess") {
+  text("Chess", "A small AI that<br>wants your king.");
+  const pieces = [["bR", "bN", "bB", "bQ", "", "bB", "bN"]];
+  pieces.forEach((row, y) => add(`<div class="row" style="top:${474 + y * 180}px">${row.map((p, x) => `<b style="background:${(x + y) % 2 ? "#6fae89" : "#eef3df"}">${p ? `<img src="/chess/public/pieces/${p}.svg">` : ""}</b>`).join("")}</div>`));
+  face("idle", "left:660px;top:206px;box-shadow:0 14px 34px rgb(0 0 0 / .25)");
+} else {
+  text("Craps", "A small AI betting<br>on the same dice.");
+  face("look", "left:842px;top:60px;transform:rotate(6deg)");
+  die(["1/1", "1/3", "2/2", "3/1", "3/3"], "left:640px;top:344px;transform:rotate(-15deg)");
+  die(["1/1", "1/3", "3/1", "3/3"], "left:894px;top:378px;transform:rotate(11deg)");
+  chip(500, "left:1094px;top:300px;transform:rotate(16deg)");
+}
+Promise.all([document.fonts.load("800 148px Gabarito"), document.fonts.load("600 42px Gabarito"), document.fonts.load("700 42px Gabarito")]).then(() => { document.title = "ready"; });
+</script>
