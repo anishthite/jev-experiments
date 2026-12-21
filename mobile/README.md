@@ -1,6 +1,6 @@
 # Jev for iPhone
 
-One app with all four games. It opens a small menu, and each game loads from its live site, so **deploying a game also updates the app**. It uses [Tauri 2](https://v2.tauri.app/), set up the same way as the Board app.
+Each game can be its own app (Jev Blackjack, Jev Poker, Jev Chess and Jev Craps), and there is one app with a menu of all four. They can all be on the phone together. Games load from their live sites, so **deploying a game also updates its app**. It uses [Tauri 2](https://v2.tauri.app/), set up the same way as the Board app.
 
 Rebuild it only when something in this folder changes.
 
@@ -19,13 +19,21 @@ If the Board app builds on this Mac, you already have all of this.
 
 ## Put it on your phone
 
-Plug in the phone, unlock it, and run this from the repository root:
+Plug in the phone, unlock it, and run one of these from the repository root:
 
 ```sh
-APPLE_DEVELOPMENT_TEAM=XXXXXXXXXX mobile/install.sh
+mobile/install.sh all          # the four games as separate apps
+mobile/install.sh chess        # one game, or name several
+mobile/install.sh              # the single app with the menu
 ```
 
-The team ID is the `developmentTeam` value in Board's `mobile/src-tauri/tauri.conf.json`. It stays out of this repository because the repository is public.
+It signs with the team in Board's `mobile/src-tauri/tauri.conf.json` when the `board` repository is next to this one. Otherwise, put `APPLE_DEVELOPMENT_TEAM=XXXXXXXXXX` in front. The team ID stays out of this repository because the repository is public.
+
+## Add a game
+
+Add `games/<name>.json` with its name, ID, address and background color, and `games/<name>.png`, a 1024x1024 icon without transparency. Then add it to `all` in `install.sh` and to the **iPhone app** workflow.
+
+In an app with one game, links to the other games are hidden and links to other sites open in Safari.
 
 ## If it fails
 
@@ -35,10 +43,11 @@ The team ID is the `developmentTeam` value in Board's `mobile/src-tauri/tauri.co
 
 ## Checks
 
-The **iPhone app** workflow builds the app on a Mac in GitHub Actions, opens it in an iPhone simulator, and saves screenshots of the menu and of a live game. It does not sign the app, so it cannot make one for a real phone.
+The **iPhone app** workflow builds the app on a Mac in GitHub Actions, opens it in an iPhone simulator, and saves screenshots of every app and the home screen. It does not sign the app, so it cannot make one for a real phone.
 
 ## Files
 
 - `app/index.html` is the menu.
+- `games/` has the settings and icon of each separate app. `prepare.sh` copies the chosen settings to `src-tauri/tauri.ios.conf.json`, which is not committed.
 - `icon-source.png` comes from `../art`. After changing it, run `cargo tauri icon ../icon-source.png` in `src-tauri`.
 - `src-tauri/gen/` is the Xcode project. It is generated and not committed.

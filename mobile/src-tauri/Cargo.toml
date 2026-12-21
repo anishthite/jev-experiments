@@ -17,7 +17,8 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
-objc2 = "0.6"
+block2 = "0.6"
+objc2  = "0.6"
 
 [profile.release]
 codegen-units = 1

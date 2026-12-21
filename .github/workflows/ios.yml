@@ -15,7 +15,7 @@ concurrency:
 jobs:
   simulator:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - run: rustup target add aarch64-apple-ios-sim
@@ -29,28 +29,40 @@ jobs:
           workspaces: mobile/src-tauri
       - name: Make the menu open chess by itself after 15 seconds
         run: echo '<script>setTimeout(() => document.querySelectorAll("a")[2].click(), 15000)</script>' >> mobile/app/index.html
-      - run: mobile/prepare.sh
-      - name: Build for the simulator
-        working-directory: mobile/src-tauri
-        # Tauri builds the app, then fails to package it, because packaging needs a signing team.
-        # The simulator only needs the app, and the next step stops if there is none.
-        run: cargo tauri ios build --debug --target aarch64-sim --ci || echo "::notice::Built without packaging, because there is no signing team."
-      - name: Open it and take screenshots
+      - name: Start a simulator
         run: |
-          app=$(find ~/Library/Developer/Xcode/DerivedData -path '*-iphonesimulator/Jev.app' -type d | head -1)
-          [ -n "$app" ] || { echo "::error::The app did not build."; exit 1; }
-          lipo -info "$app/Jev"
           phone=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 1[5-9] Pro \([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          echo "phone=$phone" >> "$GITHUB_ENV"
           xcrun simctl boot "$phone"
           xcrun simctl bootstatus "$phone" -b
-          xcrun simctl install "$phone" "$app"
-          xcrun simctl launch "$phone" site.thite.jev.ios
           mkdir shots
-          sleep 8
-          xcrun simctl io "$phone" screenshot shots/menu.png
+      - name: Build, open and photograph each app
+        run: |
+          check() { # app, product name, bundle ID, seconds to wait
+            echo "::group::$1"
+            mobile/prepare.sh "$1"
+            # Tauri builds the app, then fails to package it, because packaging needs a signing team.
+            # The simulator only needs the app, and the next line stops if there is none.
+            (cd mobile/src-tauri && cargo tauri ios build --debug --target aarch64-sim --ci) || echo "Built without packaging, because there is no signing team."
+            app=$(find ~/Library/Developer/Xcode/DerivedData -path "*-iphonesimulator/$2.app" -type d | head -1)
+            [ -n "$app" ] || { echo "::error::$2 did not build."; exit 1; }
+            id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
+            [ "$id" = "$3" ] || { echo "::error::$2 has the ID $id instead of $3."; exit 1; }
+            xcrun simctl install "$phone" "$app"
+            xcrun simctl launch "$phone" "$3"
+            sleep "$4"
+            xcrun simctl io "$phone" screenshot "shots/$1.png"
+            echo "::endgroup::"
+          }
+          check menu Jev site.thite.jev.ios 8
           sleep 25
-          xcrun simctl io "$phone" screenshot shots/chess.png
-          xcrun simctl terminate "$phone" site.thite.jev.ios
+          xcrun simctl io "$phone" screenshot shots/menu-chess.png
+          check blackjack "Jev Blackjack" site.thite.jev.blackjack 20
+          check poker "Jev Poker" site.thite.jev.poker 20
+          check chess "Jev Chess" site.thite.jev.chess 20
+          check craps "Jev Craps" site.thite.jev.craps 20
+          xcrun simctl terminate "$phone" site.thite.jev.craps
+          sleep 2
           xcrun simctl io "$phone" screenshot shots/home.png
       - if: always()
         uses: actions/upload-artifact@v4
