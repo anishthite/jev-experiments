@@ -143,15 +143,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "jev-mobile"
-version = "0.1.0"
-dependencies = [
- "objc2",
- "tauri",
- "tauri-build",
-]
-
-[[package]]
 name = "brotli"
 version = "8.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1532,6 +1523,16 @@ dependencies = [
  "gobject-sys",
  "libc",
  "system-deps",
+]
+
+[[package]]
+name = "jev-mobile"
+version = "0.1.0"
+dependencies = [
+ "block2",
+ "objc2",
+ "tauri",
+ "tauri-build",
 ]
 
 [[package]]

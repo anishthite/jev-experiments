@@ -1,0 +1,8 @@
+{
+  "productName": "Jev Blackjack",
+  "identifier": "site.thite.jev.blackjack",
+  "app": {
+    "windows": [{ "label": "main", "title": "Jev Blackjack", "url": "https://blackjack.thite.site", "backgroundColor": "#7b1c36" }]
+  },
+  "bundle": { "shortDescription": "Blackjack with Jev" }
+}

@@ -1,0 +1,8 @@
+{
+  "productName": "Jev Chess",
+  "identifier": "site.thite.jev.chess",
+  "app": {
+    "windows": [{ "label": "main", "title": "Jev Chess", "url": "https://chess.thite.site", "backgroundColor": "#14573f" }]
+  },
+  "bundle": { "shortDescription": "Chess with Jev" }
+}

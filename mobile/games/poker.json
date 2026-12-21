@@ -1,0 +1,8 @@
+{
+  "productName": "Jev Poker",
+  "identifier": "site.thite.jev.poker",
+  "app": {
+    "windows": [{ "label": "main", "title": "Jev Poker", "url": "https://poker.thite.site", "backgroundColor": "#1c3b8f" }]
+  },
+  "bundle": { "shortDescription": "Poker with Jev" }
+}

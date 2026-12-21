@@ -1,0 +1,8 @@
+{
+  "productName": "Jev Craps",
+  "identifier": "site.thite.jev.craps",
+  "app": {
+    "windows": [{ "label": "main", "title": "Jev Craps", "url": "https://craps.thite.site", "backgroundColor": "#47277a" }]
+  },
+  "bundle": { "shortDescription": "Craps with Jev" }
+}
